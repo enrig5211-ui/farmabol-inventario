@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FARMABOL | Inventarios y Ventas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="notifications" class="notifications" aria-live="polite"></div>
+
+  <main id="loginScreen" class="login-screen">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="brand-mark">FB</div>
+      <p class="eyebrow">Farmacias Bolivianas Unidas</p>
+      <h1 id="loginTitle">FARMABOL</h1>
+      <p class="login-subtitle">Control local de inventarios y ventas</p>
+
+      <form id="loginForm" class="stacked-form">
+        <label for="loginUser">Usuario</label>
+        <input id="loginUser" type="text" autocomplete="username" placeholder="admin" required>
+
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="admin123" required>
+
+        <button type="submit" class="button primary full-width">Iniciar sesión</button>
+      </form>
+
+      <div class="demo-users">
+        <strong>Usuarios iniciales</strong>
+        <span>admin / admin123</span>
+        <span>vendedor / vend123</span>
+      </div>
+    </section>
+  </main>
+
+  <main id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small">FB</div>
+        <div>
+          <strong>FARMABOL</strong>
+          <span>Sistema local</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <button class="nav-button active" data-section="dashboardSection">Dashboard</button>
+        <button class="nav-button admin-only" data-section="productsSection">Productos</button>
+        <button class="nav-button" data-section="salesSection">Ventas</button>
+        <button class="nav-button" data-section="reportsSection">Reportes</button>
+      </nav>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Panel de control</p>
+          <h2 id="sectionTitle">Dashboard</h2>
+        </div>
+
+        <div class="session-panel">
+          <div class="user-chip">
+            <span id="currentUserName">Usuario</span>
+            <strong id="currentUserRole">ROL</strong>
+          </div>
+          <button id="resetDbButton" class="button ghost danger admin-only" type="button">Reiniciar base de datos</button>
+          <button id="logoutButton" class="button secondary" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section id="dashboardSection" class="content-section active-section">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Total de productos</span>
+            <strong id="metricTotalProducts">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Ventas del día</span>
+            <strong id="metricTodaySales">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Monto vendido hoy</span>
+            <strong id="metricTodayAmount">Bs 0.00</strong>
+          </article>
+          <article class="metric-card warning">
+            <span>Stock bajo</span>
+            <strong id="metricLowStock">0</strong>
+          </article>
+        </div>
+
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Productos con stock bajo</h3>
+              <span class="status-pill">Menor a 5</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Stock</th>
+                    <th>Laboratorio</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardLowStockBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Últimas ventas</h3>
+              <span class="status-pill blue">Recientes</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Cant.</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardLatestSalesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="productsSection" class="content-section">
+        <div class="two-column products-layout">
+          <article class="panel form-panel">
+            <div class="panel-header">
+              <h3 id="productFormTitle">Nuevo producto</h3>
+            </div>
+
+            <form id="productForm" class="stacked-form">
+              <input id="productId" type="hidden">
+
+              <label for="productCode">Código</label>
+              <input id="productCode" type="text" placeholder="MED006" required>
+
+              <label for="productName">Nombre</label>
+              <input id="productName" type="text" placeholder="Nombre del medicamento" required>
+
+              <div class="form-row">
+                <div>
+                  <label for="productPrice">Precio</label>
+                  <input id="productPrice" type="number" min="0" step="0.01" placeholder="0.00" required>
+                </div>
+                <div>
+                  <label for="productStock">Stock</label>
+                  <input id="productStock" type="number" min="0" step="1" placeholder="0" required>
+                </div>
+              </div>
+
+              <label for="productLab">Laboratorio</label>
+              <input id="productLab" type="text" placeholder="Laboratorio" required>
+
+              <div class="button-row">
+                <button type="submit" class="button primary">Guardar producto</button>
+                <button id="clearProductFormButton" type="button" class="button secondary">Limpiar</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Inventario</h3>
+              <input id="productSearch" class="search-input" type="search" placeholder="Buscar por nombre, código o laboratorio">
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Laboratorio</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="salesSection" class="content-section">
+        <div class="two-column sales-layout">
+          <article class="panel form-panel">
+            <div class="panel-header">
+              <h3>Registrar venta</h3>
+            </div>
+
+            <form id="saleForm" class="stacked-form">
+              <label for="saleProduct">Producto</label>
+              <select id="saleProduct" required></select>
+
+              <div class="sale-preview" id="salePreview">Seleccione un producto disponible.</div>
+
+              <label for="saleQuantity">Cantidad</label>
+              <input id="saleQuantity" type="number" min="1" step="1" placeholder="1" required>
+
+              <button type="submit" class="button primary full-width">Registrar venta</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Historial de ventas</h3>
+              <input id="salesDateFilter" class="date-input" type="date">
+            </div>
+            <div class="filter-actions">
+              <button id="clearSalesFilterButton" type="button" class="button ghost">Ver todas</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha y hora</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Total</th>
+                    <th>Usuario</th>
+                  </tr>
+                </thead>
+                <tbody id="salesTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="reportsSection" class="content-section">
+        <div class="report-toolbar">
+          <div>
+            <p class="eyebrow">Resumen operativo</p>
+            <h3>Reportes</h3>
+          </div>
+          <label class="inline-field" for="reportDate">
+            Fecha
+            <input id="reportDate" type="date">
+          </label>
+        </div>
+
+        <div class="metric-grid compact">
+          <article class="metric-card">
+            <span>Ventas filtradas</span>
+            <strong id="reportSalesCount">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Monto filtrado</span>
+            <strong id="reportSalesAmount">Bs 0.00</strong>
+          </article>
+          <article class="metric-card warning">
+            <span>Productos críticos</span>
+            <strong id="reportLowStockCount">0</strong>
+          </article>
+        </div>
+
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Stock bajo</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Stock</th>
+                    <th>Laboratorio</th>
+                  </tr>
+                </thead>
+                <tbody id="reportLowStockBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Ventas del periodo</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Cant.</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="reportSalesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+      </section>
+    </section>
+  </main>
+
+
+  <script src="app.js"></script>
+</body>
+</html>
